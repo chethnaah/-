@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Surprise 💌</title>
+  <style>
+    body {
+      font-family: "Poppins", sans-serif;
+      text-align: center;
+      background: #fff0f5;
+      color: #444;
+      padding: 40px;
+      font-size: 22px;
+    }
+    .page { display: none; }
+    .active { display: block; animation: fade 1s; }
+    @keyframes fade { from {opacity:0;} to {opacity:1;} }
+
+    button {
+      background: #ffb6c1;
+      border: none;
+      padding: 14px 28px;
+      margin-top: 30px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: bold;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    button:hover { background: #ff91a4; transform: scale(1.05); transition: 0.3s; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 80px);
+      gap: 15px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .tile {
+      width: 80px;
+      height: 80px;
+      background: #ffdde1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      border-radius: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hidden { background: #ffb6c1; font-size: 0; }
+    .letter {
+      border: 3px dashed #ff91a4;
+      padding: 30px;
+      margin: 30px auto;
+      width: 60%;
+      border-radius: 20px;
+      background: #fffafc;
+      display: none;
+      font-size: 24px;
+      line-height: 1.6;
+    }
+    .hearts {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 28px;
+      animation: float 5s linear infinite;
+    }
+    @keyframes float {
+      0% {transform: translateY(0) translateX(-50%); opacity: 1;}
+      100% {transform: translateY(-600px) translateX(-50%); opacity: 0;}
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Page 1 -->
+  <div class="page active" id="page1">
+    <h1>Hey 💕</h1>
+    <p>Can You open It please!!</p>
+    <button onclick="nextPage(2)">Yess ➡️</button>
+  </div>
+
+  <!-- Page 2 (Puzzle) -->
+  <div class="page" id="page2">
+    <h2>Match the Emoji Tiles 🧩</h2>
+    <p>Match all pairs to unlock my letter!</p>
+    <div class="grid" id="grid"></div>
+    <p id="puzzleMessage" style="margin-top:20px; font-weight:bold;"></p>
+  </div>
+
+  <!-- Page 3 (Letter) -->
+  <div class="page" id="page3">
+    <h2>Open the Letter 💌</h2>
+    <button onclick="openLetter()">Click to Open</button>
+    <div class="letter" id="letter">
+      <p>Hi J❤️,</p>
+      <p>Thank you for Being There Always Even the days I made you to Give up on me. ✨💓  
+      You are enough as you are for Us🌸💫</p>
+      <p>You are my safe place, and my Home where I can be as I am 💕
+      You Should bear me even I am wrong!!!</p>
+      <p>Ready for the final surprise? </p>
+      <button onclick="nextPage(4)">Yes ➡️</button>
+    </div>
+  </div>
+
+  <!-- Final Page -->
+  <div class="page" id="page4">
+    <h1>Happy Boyfriend's Day Jay!!❤️</h1>
+    <p>  
+    MEET ME SOONNN.😘</p>
+    <div class="hearts">💖💞💓💕💗💘</div>
+  </div>
+
+  <script>
+    // Page navigation
+    function nextPage(n) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('page' + n).classList.add('active');
+    }
+
+    // Emoji match puzzle
+    const emojis = ["💖","💖","😘","😘","🌸","🌸","✨","✨"];
+    let grid = document.getElementById("grid");
+    let tiles = [];
+    let first = null;
+    let lock = false;
+    let matched = 0;
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function createGrid() {
+      shuffle(emojis).forEach((emoji, index) => {
+        let div = document.createElement("div");
+        div.classList.add("tile","hidden");
+        div.dataset.emoji = emoji;
+        div.onclick = () => flipTile(div);
+        grid.appendChild(div);
+        tiles.push(div);
+      });
+    }
+
+    function flipTile(tile) {
+      if (lock || !tile.classList.contains("hidden")) return;
+      tile.textContent = tile.dataset.emoji;
+      tile.classList.remove("hidden");
+
+      if (!first) {
+        first = tile;
+      } else {
+        lock = true;
+        if (first.dataset.emoji === tile.dataset.emoji) {
+          matched++;
+          first = null;
+          lock = false;
+          if (matched === emojis.length/2) {
+            document.getElementById("puzzleMessage").textContent = "Yay! You matched all pairs 💕";
+            setTimeout(()=> nextPage(3),1500);
+          }
+        } else {
+          setTimeout(() => {
+            tile.textContent = "";
+            tile.classList.add("hidden");
+            first.textContent = "";
+            first.classList.add("hidden");
+            first = null;
+            lock = false;
+          }, 1000);
+        }
+      }
+    }
+
+    createGrid();
+
+    // Letter open
+    function openLetter() {
+      document.getElementById('letter').style.display = "block";
+    }
+  </script>
+</body>
+</html>
